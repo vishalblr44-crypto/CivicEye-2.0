@@ -1,0 +1,9 @@
+unit: complaints-api
+commit: false
+candidate_splits:
+  - id: "backend/routes/complaints.js:8-32"
+    drivers: [lifecycle_split, concern_split]
+    rationale: "The current list/create route boundary will grow to include lifecycle transitions, assignment, history, and evidence."
+    source_slice:
+      file: "backend/routes/complaints.js"
+      lines: [8, 32]

@@ -1,0 +1,49 @@
+unit: frontend-experience
+side_effects:
+  - source_loc: "frontend/src/App.jsx:75"
+    effect: "Persist successful auth token and public user in localStorage."
+    must_preserve: true
+  - source_loc: "frontend/src/App.jsx:340"
+    effect: "Load authenticated citizen complaints from the API and render dashboard/list data."
+    must_preserve: true
+  - source_loc: "frontend/src/App.jsx:410"
+    effect: "Submit complaint data to the API; on success add the result to current UI and switch to My Complaints."
+    must_preserve: true
+  - source_loc: "frontend/src/App.jsx:390"
+    effect: "Persist profile changes through the authenticated API and update local user state."
+    must_preserve: true
+branches:
+  - source_loc: "frontend/src/App.jsx:34"
+    condition: "Stored public user exists."
+    behavior: "Render citizen workspace; otherwise render intro/auth experience."
+    must_preserve: true
+  - source_loc: "frontend/src/App.jsx:68"
+    condition: "registerMode is enabled."
+    behavior: "POST registration fields; otherwise POST email/password to login."
+    must_preserve: true
+  - source_loc: "frontend/src/App.jsx:579"
+    condition: "Dashboard section is selected."
+    behavior: "Render totals, recent complaints, and report action."
+    must_preserve: true
+  - source_loc: "frontend/src/App.jsx:612"
+    condition: "My Profile section is selected."
+    behavior: "Load and edit name, email, phone and address."
+    must_preserve: true
+error_paths:
+  - source_loc: "frontend/src/App.jsx:80"
+    trigger: "Auth API rejects request or network request fails."
+    outcome: "Render error message in auth form."
+    contract: "User-visible error; no redirect."
+    must_preserve: true
+  - source_loc: "frontend/src/App.jsx:352"
+    trigger: "Complaint list request fails."
+    outcome: "Store and render complaint loading error."
+    contract: "User-visible error state."
+    must_preserve: true
+concurrency:
+  model: async
+  tx_boundary:
+    source_loc: "frontend/src/App.jsx:410"
+    scope: "Browser submits one complaint request; persistence transaction is owned by backend."
+    isolation: "Not applicable in browser."
+    must_preserve: true

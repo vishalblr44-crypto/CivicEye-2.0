@@ -1,0 +1,15 @@
+unit: frontend-experience
+commit: false
+candidate_splits:
+  - id: "frontend/src/App.jsx:34-242"
+    drivers: [concern_split, change_cadence_split]
+    rationale: "Root state mixes intro animation, login, registration, API auth, and authenticated shell switching."
+    source_slice:
+      file: "frontend/src/App.jsx"
+      lines: [34, 242]
+  - id: "frontend/src/App.jsx:246-669"
+    drivers: [concern_split, lifecycle_split]
+    rationale: "Citizen workspace combines complaint list/create, profile load/save, dashboard statistics, and navigation state."
+    source_slice:
+      file: "frontend/src/App.jsx"
+      lines: [246, 669]

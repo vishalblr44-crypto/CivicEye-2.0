@@ -1,0 +1,60 @@
+units:
+  - name: frontend-experience
+    trigger: page
+    trigger_detail: "React SPA at /; intro/auth modes and citizen dashboard sections are local state, not URL routes"
+    source_anchors:
+      - path: frontend/src/main.jsx
+        line: 7
+      - path: frontend/src/App.jsx
+        line: 34
+    exported_signature: []
+    dynamic_entrypoints: []
+    depends_on:
+      - unit: account-api
+        via: "fetch /api/auth/* with browser form actions"
+      - unit: complaints-api
+        via: "fetch /api/complaints with bearer token"
+    shared_refs: []
+
+  - name: account-api
+    trigger: api
+    trigger_detail: "POST /api/auth/register, POST /api/auth/login, GET /api/auth/me, PATCH /api/auth/me"
+    source_anchors:
+      - path: backend/routes/auth.js
+        line: 22
+    exported_signature: []
+    dynamic_entrypoints: []
+    depends_on: []
+    shared_refs:
+      - module: express-server
+        used_fields: [cors, json-parser, auth-mount]
+      - module: jwt-auth-middleware
+        used_fields: [requireAuth]
+
+  - name: complaints-api
+    trigger: api
+    trigger_detail: "GET /api/complaints and POST /api/complaints"
+    source_anchors:
+      - path: backend/routes/complaints.js
+        line: 8
+    exported_signature: []
+    dynamic_entrypoints: []
+    depends_on: []
+    shared_refs:
+      - module: express-server
+        used_fields: [cors, json-parser, complaints-mount]
+      - module: jwt-auth-middleware
+        used_fields: [requireAuth]
+
+  - name: health-api
+    trigger: api
+    trigger_detail: "GET /api/health"
+    source_anchors:
+      - path: backend/server.js
+        line: 22
+    exported_signature: []
+    dynamic_entrypoints: []
+    depends_on: []
+    shared_refs:
+      - module: express-server
+        used_fields: [cors, json-parser, health-route, error-handler]

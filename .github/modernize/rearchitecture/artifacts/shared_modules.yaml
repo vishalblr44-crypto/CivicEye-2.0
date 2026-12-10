@@ -1,0 +1,34 @@
+modules:
+  - name: express-server
+    kind: config
+    source_loc: "backend/server.js:1"
+    used_by_units: [account-api, complaints-api, health-api]
+    fields:
+      - name: cors
+        type: "Express middleware"
+      - name: json-parser
+        type: "Express middleware"
+      - name: auth-mount
+        type: "Express Router at /api/auth"
+      - name: complaints-mount
+        type: "Express Router at /api/complaints"
+      - name: health-route
+        type: "GET /api/health"
+      - name: error-handler
+        type: "Express error middleware"
+    god_class: false
+    split_candidate: false
+    migration_strategy: wrap
+    notes: "Shared Express wiring; preserve current endpoint mounts while adding new routers."
+
+  - name: jwt-auth-middleware
+    kind: utility
+    source_loc: "backend/middleware/auth.js:3"
+    used_by_units: [account-api, complaints-api]
+    fields:
+      - name: requireAuth
+        type: "Express middleware"
+    god_class: false
+    split_candidate: false
+    migration_strategy: wrap
+    notes: "Verifies Bearer JWT and populates req.user; it does not currently enforce roles."

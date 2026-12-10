@@ -1,0 +1,15 @@
+unit: complaints-api
+bindings:
+  - type: route-declaration
+    name: "complaintRoutes mounted at /api/complaints"
+    source_loc: "backend/server.js:24"
+    target: "backend/routes/complaints.js"
+    must_appear_in_target: true
+    notes: "Router-level authentication applies to list and create."
+  - type: filter
+    name: "requireAuth"
+    source_loc: "backend/routes/complaints.js:5"
+    target: "all complaint routes"
+    must_appear_in_target: true
+    notes: "Do not replace user scoping with frontend-only checks."
+runtime_config: []

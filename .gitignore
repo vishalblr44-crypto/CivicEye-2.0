@@ -1,0 +1,19 @@
+node_modules/
+.env
+.env.*
+!.env.example
+dist/
+build/
+coverage/
+private-evidence/
+uploads/
+*.log
+.DS_Store
+# Private registration backups
+backend/*backup*.json
+
+# Temporary instruction files
+/PASTE_THE_FILE_PATH_HERE
+
+# Local uploaded evidence
+backend/private-evidence/

@@ -1,0 +1,21 @@
+unit: account-api
+bindings:
+  - type: route-declaration
+    name: "authRoutes mounted at /api/auth"
+    source_loc: "backend/server.js:23"
+    target: "backend/routes/auth.js"
+    must_appear_in_target: true
+    notes: "Express Router exposes register, login, and current profile endpoints."
+  - type: filter
+    name: "requireAuth"
+    source_loc: "backend/routes/auth.js:130"
+    target: "GET/PATCH /me"
+    must_appear_in_target: true
+    notes: "Bearer JWT required for current-profile routes."
+runtime_config:
+  - key: "JWT_SECRET"
+    source_loc: "backend/routes/auth.js:66"
+    source: env
+    default_value: null
+    must_appear_in_target: true
+    notes: "Used to sign tokens; must be a high-entropy secret configured outside source control."

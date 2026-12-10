@@ -1,0 +1,35 @@
+unit: complaints-api
+side_effects:
+  - source_loc: "backend/routes/complaints.js:8"
+    effect: "Read only complaints owned by authenticated caller, newest first."
+    must_preserve: true
+  - source_loc: "backend/routes/complaints.js:18"
+    effect: "Create complaint owned by authenticated caller and return the persisted document."
+    must_preserve: true
+branches:
+  - source_loc: "backend/routes/complaints.js:5"
+    condition: "Request lacks a valid Bearer JWT."
+    behavior: "Reject before reading or writing complaints."
+    must_preserve: true
+  - source_loc: "backend/routes/complaints.js:27"
+    condition: "Mongoose rejects submitted complaint fields."
+    behavior: "Return 400 validation message."
+    must_preserve: true
+error_paths:
+  - source_loc: "backend/routes/complaints.js:14"
+    trigger: "Complaint list query fails."
+    outcome: "Return 500 unable-to-load message."
+    contract: "JSON {message}; status 500."
+    must_preserve: true
+  - source_loc: "backend/routes/complaints.js:30"
+    trigger: "Complaint create fails for a non-validation reason."
+    outcome: "Return 500 unable-to-submit message."
+    contract: "JSON {message}; status 500."
+    must_preserve: true
+concurrency:
+  model: async
+  tx_boundary:
+    source_loc: "backend/routes/complaints.js:18"
+    scope: "One complaint document is created; no separate history write or transaction exists."
+    isolation: "MongoDB single-document write semantics."
+    must_preserve: true

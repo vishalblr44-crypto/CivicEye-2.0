@@ -1,0 +1,25 @@
+{
+  "name": "civiceye-backend",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "nodemon --watch server.js --watch routes/ --watch models/ --watch middleware/ --watch services/ --watch storage/ --watch config/ --watch complaintRules.js --watch roleRules.js --ignore private-evidence/ server.js",
+    "start": "node server.js",
+    "test": "node --test",
+    "bootstrap:admin": "node scripts/bootstrap-admin.js",
+    "migrate:registration-status": "node scripts/migrate-registration-approval.js"
+  },
+  "dependencies": {
+    "bcryptjs": "latest",
+    "cors": "latest",
+    "dotenv": "latest",
+    "express": "latest",
+    "jsonwebtoken": "latest",
+    "mongoose": "latest",
+    "multer": "^2.5.0",
+    "socket.io": "^4.8.4"
+  },
+  "devDependencies": {
+    "nodemon": "latest"
+  }
+}

@@ -1,0 +1,46 @@
+unit: account-api
+side_effects:
+  - source_loc: "backend/routes/auth.js:22"
+    effect: "Create a citizen user with bcrypt-hashed password and return a signed JWT."
+    must_preserve: true
+  - source_loc: "backend/routes/auth.js:86"
+    effect: "Compare supplied password with stored hash and sign JWT after successful login."
+    must_preserve: true
+  - source_loc: "backend/routes/auth.js:155"
+    effect: "Persist permitted profile-field changes to the authenticated user."
+    must_preserve: true
+branches:
+  - source_loc: "backend/routes/auth.js:25"
+    condition: "Name, email, or password fails validation."
+    behavior: "Return 400 with a field-oriented message."
+    must_preserve: true
+  - source_loc: "backend/routes/auth.js:44"
+    condition: "Email already exists."
+    behavior: "Return 409 and do not create a second user."
+    must_preserve: true
+  - source_loc: "backend/routes/auth.js:92"
+    condition: "Account is missing or bcrypt comparison fails."
+    behavior: "Return 401 with generic invalid-credentials message."
+    must_preserve: true
+  - source_loc: "backend/routes/auth.js:160"
+    condition: "Profile patch includes no permitted fields or any invalid value."
+    behavior: "Reject without saving changes."
+    must_preserve: true
+error_paths:
+  - source_loc: "backend/routes/auth.js:56"
+    trigger: "Registration persistence/hash operation fails."
+    outcome: "Return 500 account-creation error and log server-side error."
+    contract: "JSON {message}; status 500."
+    must_preserve: true
+  - source_loc: "backend/routes/auth.js:129"
+    trigger: "JWT missing/invalid, profile user missing, or profile read fails."
+    outcome: "Return 401/404/500 respectively."
+    contract: "JSON {message}."
+    must_preserve: true
+concurrency:
+  model: async
+  tx_boundary:
+    source_loc: "backend/routes/auth.js:22"
+    scope: "No explicit multi-document transaction; registration creates one user document."
+    isolation: "MongoDB single-document write semantics."
+    must_preserve: true

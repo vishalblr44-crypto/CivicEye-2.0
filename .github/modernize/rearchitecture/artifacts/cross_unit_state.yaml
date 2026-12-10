@@ -1,0 +1,45 @@
+flows:
+  - name: jwt-session-issued-to-browser
+    medium: jwt-claim
+    key: "token response containing id and role claims"
+    writer:
+      unit: account-api
+      source_loc: "backend/routes/auth.js:59"
+    reader:
+      unit: frontend-experience
+      source_loc: "frontend/src/App.jsx:75"
+    pairing: matched
+    must_preserve: true
+    must_confirm: null
+    verification_hint: "Register/login, refresh the app, and verify /api/auth/me receives the same bearer token."
+    notes: "Account API signs an 8-hour JWT; the frontend persists the returned token in localStorage."
+
+  - name: browser-bearer-to-account-api
+    medium: http-header
+    key: "Authorization: Bearer <JWT>"
+    writer:
+      unit: frontend-experience
+      source_loc: "frontend/src/App.jsx:52"
+    reader:
+      unit: account-api
+      source_loc: "backend/middleware/auth.js:4"
+    pairing: matched
+    must_preserve: true
+    must_confirm: null
+    verification_hint: "GET/PATCH /api/auth/me returns authenticated profile data; missing/invalid token is rejected."
+    notes: "The frontend reads the stored token and passes it in the Authorization header."
+
+  - name: browser-bearer-to-complaints-api
+    medium: http-header
+    key: "Authorization: Bearer <JWT>"
+    writer:
+      unit: frontend-experience
+      source_loc: "frontend/src/App.jsx:333"
+    reader:
+      unit: complaints-api
+      source_loc: "backend/middleware/auth.js:4"
+    pairing: matched
+    must_preserve: true
+    must_confirm: null
+    verification_hint: "List/create complaints with a valid token; reject requests without a valid token."
+    notes: "The same browser token protects the citizen complaint API."

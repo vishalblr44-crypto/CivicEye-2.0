@@ -1,0 +1,11 @@
+unit: health-api
+side_effects: []
+branches: []
+error_paths: []
+concurrency:
+  model: sync
+  tx_boundary:
+    source_loc: "backend/server.js:22"
+    scope: "Health route returns a fixed response and performs no database operation."
+    isolation: "Not applicable."
+    must_preserve: true

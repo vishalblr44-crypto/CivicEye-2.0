@@ -1,0 +1,21 @@
+unit: frontend-experience
+bindings:
+  - type: route-declaration
+    name: "BrowserRouter"
+    source_loc: "frontend/src/main.jsx:7"
+    target: "App"
+    must_appear_in_target: true
+    notes: "Router provider is mounted, but no URL routes are currently declared."
+  - type: convention
+    name: "React root"
+    source_loc: "frontend/src/main.jsx:7"
+    target: "document #root"
+    must_appear_in_target: true
+    notes: "Vite HTML entry loads the React root."
+runtime_config:
+  - key: "API"
+    source_loc: "frontend/src/App.jsx:9"
+    source: code
+    default_value: "http://localhost:4000/api"
+    must_appear_in_target: true
+    notes: "Hardcoded API origin; move to an environment-specific frontend setting without breaking local development."

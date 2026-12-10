@@ -1,0 +1,15 @@
+unit: account-api
+commit: false
+candidate_splits:
+  - id: "backend/routes/auth.js:22-129"
+    drivers: [concern_split, change_cadence_split]
+    rationale: "Registration and login share auth concerns but have distinct validation, persistence, and token issuance paths."
+    source_slice:
+      file: "backend/routes/auth.js"
+      lines: [22, 129]
+  - id: "backend/routes/auth.js:130-226"
+    drivers: [concern_split, data_ownership_split]
+    rationale: "Profile reads and updates have separate validation and ownership behavior from login and registration."
+    source_slice:
+      file: "backend/routes/auth.js"
+      lines: [130, 226]

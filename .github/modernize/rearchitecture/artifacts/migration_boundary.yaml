@@ -1,0 +1,50 @@
+user_intent:
+  raw_request: "Incrementally upgrade the existing CivicEye full-stack project into the requested AI-powered civic platform without replacing the application or deleting data."
+  inferred_acceptance:
+    - "Existing citizen registration, login, profile, complaint reporting/listing and shared background continue working."
+    - "Additive delivery of server-authorized roles, complaint lifecycle/history, citizen/officer/admin capabilities, AI service, realtime notifications, and deployment support."
+    - "Existing MongoDB records remain intact."
+  cleanup_required: false
+strategy: phased
+runtime_reachable:
+  - frontend/index.html
+  - frontend/src/main.jsx
+  - frontend/src/App.jsx
+  - frontend/src/styles.css
+  - backend/server.js
+  - backend/routes/auth.js
+  - backend/routes/complaints.js
+  - backend/models/User.js
+  - backend/models/Complaint.js
+  - backend/middleware/auth.js
+  - backend/config/db.js
+must_rewrite:
+  - path: frontend/src/App.jsx
+    reason: "Current single component owns auth and all citizen sections; new role portals and map/upload flows require runtime wiring."
+  - path: backend/server.js
+    reason: "Required to mount new Node API modules and configure realtime/AI service integration."
+  - path: backend/routes/complaints.js
+    reason: "Current API only supports own-list/create; lifecycle, assignment, history and role-scoped operations require additive routes."
+  - path: backend/models/Complaint.js
+    reason: "Current persisted schema lacks lifecycle, location coordinates, assignment, evidence and AI fields."
+  - path: backend/middleware/auth.js
+    reason: "JWT authentication exists but server-side role authorization is absent."
+copy_as_is:
+  - path: frontend/src/main.jsx
+    reason: "React/Vite entrypoint is functional; routing can be added without replacing the entrypoint."
+  - path: backend/config/db.js
+    reason: "Mongoose connection works; preserve connection behavior while configuration is hardened."
+legacy_allowed_to_remain:
+  - path: backend/routes/auth.js
+    reason: "Current registration/login/profile handlers are functioning and can be preserved while new modules are added."
+  - path: backend/models/User.js
+    reason: "Existing schema and role enum can be extended additively without destructive replacement."
+defer_cleanup:
+  - "Split the existing App.jsx into route/page modules only as each portal is implemented and verified."
+  - "Retain existing complaint fields and support legacy records that do not yet have tracking IDs or coordinates."
+  - "Remove hardcoded local-only configuration only after equivalent environment configuration is verified."
+full_rewrite_reason: null
+implementation_rule: >
+  Work incrementally against the existing runtime. Extend schemas compatibly,
+  add new routes/modules, and preserve existing records and flows. Do not infer
+  deletion or rewrite scope from source_anchors.

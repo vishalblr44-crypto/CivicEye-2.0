@@ -1,0 +1,119 @@
+contracts:
+  - name: citizen-registration
+    unit: account-api
+    type: rest
+    stability: must_preserve
+    source_loc: "backend/routes/auth.js:22"
+    contract:
+      method: "POST"
+      path: "/api/auth/register"
+      request: "{name,email,password}"
+      response: "201 {message,token,user:{id,name,email,phone,address,role}}"
+      error: "400 validation; 409 duplicate email; 500 server error"
+      auth: "Public; role is always citizen"
+    target_contract:
+      method: "POST /api/auth/register"
+      notes: "Keep citizen-only public registration and current success/error response fields while adding role provisioning separately."
+    semantic_divergence: []
+
+  - name: account-login
+    unit: account-api
+    type: rest
+    stability: must_preserve
+    source_loc: "backend/routes/auth.js:86"
+    contract:
+      method: "POST"
+      path: "/api/auth/login"
+      request: "{email,password}"
+      response: "200 {token,user:{id,name,email,phone,address,role}}"
+      error: "400 required fields; 401 invalid credentials; 500 server error"
+      auth: "Public"
+    target_contract:
+      method: "POST /api/auth/login"
+      notes: "Issue an 8-hour signed JWT and preserve public-user response shape."
+    semantic_divergence: []
+
+  - name: current-profile-read
+    unit: account-api
+    type: rest
+    stability: must_preserve
+    source_loc: "backend/routes/auth.js:130"
+    contract:
+      method: "GET"
+      path: "/api/auth/me"
+      request: "No body"
+      response: "200 {user:{id,name,email,phone,address,role}}"
+      error: "401 missing/invalid token; 404 user missing; 500 read failure"
+      auth: "Bearer JWT"
+    target_contract:
+      method: "GET /api/auth/me"
+      notes: "Return only the authenticated user's public profile."
+    semantic_divergence: []
+
+  - name: current-profile-update
+    unit: account-api
+    type: rest
+    stability: must_preserve
+    source_loc: "backend/routes/auth.js:155"
+    contract:
+      method: "PATCH"
+      path: "/api/auth/me"
+      request: "Optional name,email,phone,address fields"
+      response: "200 {message,user}"
+      error: "400 invalid/empty update; 401 unauthenticated; 404 user missing; 409 duplicate email; 500 failure"
+      auth: "Bearer JWT"
+    target_contract:
+      method: "PATCH /api/auth/me"
+      notes: "Continue allowing only the caller's profile fields; never allow role changes through this route."
+    semantic_divergence: []
+
+  - name: complaint-list
+    unit: complaints-api
+    type: rest
+    stability: must_preserve
+    source_loc: "backend/routes/complaints.js:8"
+    contract:
+      method: "GET"
+      path: "/api/complaints"
+      request: "No body"
+      response: "200 {complaints:[Complaint]} sorted newest first"
+      error: "401 unauthenticated; 500 read failure"
+      auth: "Bearer JWT; query scoped to req.user.id"
+    target_contract:
+      method: "GET /api/complaints"
+      notes: "Preserve owner scoping and newest-first ordering; new filters must not widen citizen access."
+    semantic_divergence: []
+
+  - name: complaint-create
+    unit: complaints-api
+    type: rest
+    stability: must_preserve
+    source_loc: "backend/routes/complaints.js:18"
+    contract:
+      method: "POST"
+      path: "/api/complaints"
+      request: "{title,category,location,description}"
+      response: "201 {complaint}"
+      error: "400 Mongoose validation; 401 unauthenticated; 500 write failure"
+      auth: "Bearer JWT; owner is assigned from req.user.id"
+    target_contract:
+      method: "POST /api/complaints"
+      notes: "Retain existing input compatibility while adding optional structured location/evidence and server-generated tracking IDs."
+    semantic_divergence: []
+
+  - name: api-health
+    unit: health-api
+    type: rest
+    stability: must_preserve
+    source_loc: "backend/server.js:22"
+    contract:
+      method: "GET"
+      path: "/api/health"
+      request: "No body"
+      response: "200 {status:'ok',service:'CivicEye API'}"
+      error: "No explicit error contract"
+      auth: "Public"
+    target_contract:
+      method: "GET /api/health"
+      notes: "Preserve endpoint for local and deployment health checks."
+    semantic_divergence: []

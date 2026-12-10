@@ -1,0 +1,15 @@
+unit: health-api
+bindings:
+  - type: route-declaration
+    name: "GET /api/health"
+    source_loc: "backend/server.js:22"
+    target: "Express app"
+    must_appear_in_target: true
+    notes: "Public health response is used for service checks."
+runtime_config:
+  - key: "PORT"
+    source_loc: "backend/server.js:30"
+    source: env
+    default_value: "4000"
+    must_appear_in_target: true
+    notes: "Express listen port."
