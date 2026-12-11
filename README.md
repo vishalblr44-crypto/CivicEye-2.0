@@ -70,6 +70,14 @@ The script can promote one legacy `admin` account only when its email matches th
 
 Super Admins can also provision officer accounts directly from the Officers view. The generated temporary password is displayed once; share it through a secure channel. Officers are assigned to an active department.
 
+### Authentication and account data safety
+
+The configured `MONGODB_URI` is the source of truth for user accounts. CivicEye does not fall back to local or in-memory account storage. Citizen and officer registration assign their roles on the server, hash passwords with bcrypt, and wait for MongoDB to save the `User` document before returning success. The unique email index and duplicate-key handling prevent duplicate registrations.
+
+Login normalizes email addresses, compares the submitted password with the stored bcrypt hash, and requires the selected canonical role (`CITIZEN`, `COMPLAINT_OFFICER`, or `SUPER_ADMIN`) to match the account. Legacy `citizen` and `officer` role values remain supported. A legacy `admin` value is not implicitly granted Super Admin access; use the designated secure bootstrap process to promote one explicitly selected legacy administrator.
+
+Authentication must never reset or rewrite an existing password hash automatically. Do not delete user or complaint records to troubleshoot login. If existing accounts are missing, first verify that `MONGODB_URI` selects the intended Atlas cluster and database, then restore the complete user documents from a trusted Atlas backup if needed. Metadata-only registration backups cannot restore credentials. Validate registration, login, and persistence across restarts against a dedicated non-production database; do not create test accounts in production.
+
 ## Roles and workflow
 
 - **CITIZEN**: register, submit and track private complaints, attach evidence, respond to information requests, message staff, and provide resolution feedback.

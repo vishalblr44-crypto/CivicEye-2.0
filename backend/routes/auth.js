@@ -56,7 +56,7 @@ router.get('/setup-status', async (_req, res) => {
 // REGISTER
 router.post('/register', async (req, res) => {
   try {
-    const { name, email, password } = req.body;
+    const { name, email, password } = req.body || {};
 
     if (typeof name !== 'string' || name.trim().length < 2 || name.trim().length > 80) {
       return res.status(400).json({
@@ -231,24 +231,29 @@ router.post('/setup-admin', async (req, res) => {
 // LOGIN
 router.post('/login', async (req, res) => {
   try {
-    const { email, password, role: requestedRole } = req.body;
+    const { email, password, role: requestedRole } = req.body || {};
 
-    if (!email || !password) {
+    if (typeof email !== 'string' || typeof password !== 'string' || !password) {
       return res.status(400).json({
         message: 'Email and password are required.'
       });
     }
-    if (requestedRole !== undefined && !USER_ROLES.includes(requestedRole)) {
+    if (!/^\S+@\S+\.\S+$/.test(email.trim())) {
+      return res.status(400).json({
+        message: 'Enter a valid email address.'
+      });
+    }
+    if (!USER_ROLES.includes(requestedRole)) {
       return res.status(400).json({
         message: 'Choose a valid login type.'
       });
     }
 
     const user = await User.findOne({
-      email: email.toLowerCase().trim()
+      email: email.trim().toLowerCase()
     }).select('+password');
 
-    if (!user || !(await bcrypt.compare(password, user.password))) {
+    if (!user || typeof user.password !== 'string' || !(await bcrypt.compare(password, user.password))) {
       return res.status(401).json({
         message: 'Incorrect email or password.'
       });
@@ -258,13 +263,13 @@ router.post('/login', async (req, res) => {
         message: 'This account has been deactivated.'
       });
     }
-    const role = normalizeRole(user.role);
-    if (!role) {
+    const accountRole = normalizeRole(user.role);
+    if (!accountRole) {
       return res.status(403).json({
         message: 'This account has no valid application role. Contact the system owner.'
       });
     }
-    if (requestedRole !== undefined && requestedRole !== role) {
+    if (requestedRole !== accountRole) {
       return res.status(403).json({
         message: `This account is not registered as a ${requestedRole === 'SUPER_ADMIN' ? 'Super Admin' : requestedRole === 'COMPLAINT_OFFICER' ? 'Complaint Officer' : 'Citizen'} account.`
       });
@@ -275,7 +280,7 @@ router.post('/login', async (req, res) => {
     const token = jwt.sign(
       {
         id: user._id.toString(),
-        role
+        role: accountRole
       },
       process.env.JWT_SECRET,
       { expiresIn: '8h' }

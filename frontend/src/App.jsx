@@ -941,7 +941,7 @@ function App() {
             {error && <p className="form-error">{error}</p>}
             {success && <p className="form-success">{success}</p>}
             <CivicButton className="primary-btn" type="submit" disabled={loading || (setupPage && setupAvailable !== true)}>
-              {loading ? 'PLEASE WAIT...' : setupPage ? 'CREATE SUPER ADMIN' : registrationMode ? authRole === 'COMPLAINT_OFFICER' ? 'SUBMIT FOR APPROVAL' : 'CREATE CITIZEN ACCOUNT' : 'SIGN IN'}
+              {loading ? 'PLEASE WAIT...' : setupPage ? 'CREATE SUPER ADMIN' : registrationMode ? authRole === 'COMPLAINT_OFFICER' ? 'CREATE OFFICER ACCOUNT' : 'CREATE CITIZEN ACCOUNT' : 'SIGN IN'}
               <ArrowRight size={16} />
             </CivicButton>
           </form>

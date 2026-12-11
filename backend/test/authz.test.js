@@ -58,3 +58,8 @@ test('legacy admin role cannot access the super-admin role', () => {
   assert.equal(response.statusCode, 403);
   assert.equal(normalizeRole('admin'), null);
 });
+
+test('legacy citizen and officer role values remain compatible', () => {
+  assert.equal(normalizeRole('citizen'), 'CITIZEN');
+  assert.equal(normalizeRole('officer'), 'COMPLAINT_OFFICER');
+});
