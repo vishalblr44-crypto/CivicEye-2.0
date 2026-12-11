@@ -14,8 +14,9 @@ import {
   UploadCloud, X
 } from 'lucide-react';
 
-const API = import.meta.env.VITE_API_URL || 'http://localhost:4000/api';
-const SOCKET_URL = API.replace(/\/api\/?$/, '');
+const RAW_API = (import.meta.env.VITE_API_URL || 'http://localhost:4000/api').trim().replace(/\/+$/, '');
+const API = RAW_API.endsWith('/api') ? RAW_API : `${RAW_API}/api`;
+const SOCKET_URL = API.replace(/\/api$/, '');
 function toCitizenReport(complaint) {
   const status = normalizeComplaintStatus(complaint.status);
   const history = Array.isArray(complaint.history) && complaint.history.length

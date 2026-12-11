@@ -275,8 +275,9 @@ router.post('/login', async (req, res) => {
       });
     }
 
-    user.lastLoginAt = new Date();
-    await user.save();
+    const loginTimestamp = new Date();
+    await User.updateOne({ _id: user._id }, { $set: { lastLoginAt: loginTimestamp } });
+    user.lastLoginAt = loginTimestamp;
     const token = jwt.sign(
       {
         id: user._id.toString(),

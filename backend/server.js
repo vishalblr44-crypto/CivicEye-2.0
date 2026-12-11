@@ -19,10 +19,13 @@ import officerRoutes from './routes/officer.js';
 import adminRoutes from './routes/admin.js';
 
 const app = express();
+app.disable('x-powered-by');
+app.set('trust proxy', 1);
 const httpServer = createServer(app);
 const allowedOrigins = (process.env.CLIENT_ORIGIN || 'http://localhost:5173')
- .split(',')
- .map(origin => origin.trim());
+  .split(',')
+  .map(origin => origin.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
 const io = new Server(httpServer, {
   cors: {
     origin: allowedOrigins,
@@ -67,14 +70,28 @@ io.on('connection', socket => {
 });
 
 app.set('io', io);
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(self)');
+  if (process.env.NODE_ENV === 'production' && req.secure) {
+    res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  }
+  next();
+});
 app.use(cors({
- origin(origin, callback) {
-   if (!origin || allowedOrigins.includes(origin)) {
-     callback(null, true);
-     return;
-   }
-   callback(new Error('Origin not allowed by CORS.'));
- }
+  origin(origin, callback) {
+    const normalized = origin ? origin.replace(/\/+$/, '') : '';
+    if (!origin || allowedOrigins.includes(normalized)) {
+      callback(null, true);
+      return;
+    }
+    const corsError = new Error('Origin not allowed by CORS.');
+    corsError.statusCode = 403;
+    callback(corsError);
+  },
+  optionsSuccessStatus: 204
 }));
 app.use('/api', captureFailedRequests);
 app.use('/api', createRateLimit({
@@ -101,6 +118,10 @@ app.use('/api/notifications', notificationRoutes);
 app.use('/api/officer', officerRoutes);
 app.use('/api/admin', adminRoutes);
 app.use((err, _req, res, next) => {
+  if (err?.statusCode === 403) {
+    if (res.headersSent) return next(err);
+    return res.status(403).json({ message: err.message || 'Forbidden.' });
+  }
   console.error('Unhandled API error:', err.name || 'Error');
   res.locals.technicalError = err.name || 'Error';
   if (res.headersSent) return next(err);
